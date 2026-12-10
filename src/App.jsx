@@ -23,6 +23,10 @@ function App() {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
 
+  //Edit post states
+  const [editingId, setEditingId] = useState(null)
+  const [editTitle, setEditTitle] = useState("")
+  const [editContent, setEditContent] = useState("")
 
   // Load on page load
   useEffect(() => {
@@ -90,6 +94,45 @@ function App() {
       .catch((err) => console.error(err))
   }
 
+  function startEdit(post) {
+    setEditingId(post.id)
+    setEditTitle(post.title)
+    setEditContent(post.content)
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+  }
+
+  // PATCH request
+  function saveEdit(id) {
+    fetch(`${API_URL}/posts/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: editTitle, content: editContent, user_id: currentUser.id }),
+    })
+      .then((res) => {
+        if (res.ok) {
+          setEditingId(null)
+          loadPosts()
+        }
+      })
+      .catch((err) => console.error(err))
+  }
+
+  //DELETE request
+  function deletePost(id) {
+    fetch(`${API_URL}/posts/${id}`, {
+      method: "DELETE",
+      headers: { "Content=Type": "application/json" },
+      body: JSON.stringify({ user_id: currentUser.id }),
+    })
+      .then((res) => {
+        if (res.ok)
+          loadPosts()
+      })
+      .catch((err) => console.error(err))
+  }
 
   return (
     <div className="container">
@@ -152,13 +195,34 @@ function App() {
 
       <section className="card">
         <h2>All Posts</h2>
-        {posts.map((p) => (
-          <div className="post" key={p.id}>
-            <h3>{p.title}</h3>
-            <p className="author">by {p.author}</p>
-            <p>{p.content}</p>
-          </div>
-        ))}
+        {posts.map((post) => {
+          const isOwner = currentUser && currentUser.id === post.user_id
+
+          return (
+            <div className="post" key={post.id}>
+              {editingId === post.id ? (
+                <>
+                  <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+                  <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} />
+                  <button onClick={() => saveEdit(post.id)}>Save</button>
+                  <button onClick={cancelEdit}>Cancel</button>
+                </>
+              ) : (
+                <>
+                  <h3>{post.title}</h3>
+                  <p className="author">by {post.author}</p>
+                  <p>{post.content}</p>
+                  {isOwner && (
+                    <>
+                      <button onClick={() => startEdit(post)}>Edit</button>
+                      <button onClick={() => deletePost(post.id)}>Delete</button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )
+        })}
       </section>
     </div>
   )
