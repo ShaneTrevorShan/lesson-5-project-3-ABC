@@ -124,7 +124,7 @@ function App() {
   function deletePost(id) {
     fetch(`${API_URL}/posts/${id}`, {
       method: "DELETE",
-      headers: { "Content=Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ user_id: currentUser.id }),
     })
       .then((res) => {
