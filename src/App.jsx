@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import './App.css'
 
 // Change this accordingly
-const API_URL = 'abc-backend-production-d0e474ff.up.railway.app'
+const API_URL = 'http://abc-backend-production-d0e474ff.up.railway.app'
 
 function App() {
   // Post state
